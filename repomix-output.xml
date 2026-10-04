@@ -1,0 +1,250 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+assets/
+  audio/
+    CanzoniPreferite.wav
+    ChakrasKanye.wav
+    DameDineroNeo.wav
+  img/
+    Pistea.jpg
+    Vento.jpg
+    yandhi.jpg
+css/
+  style.css
+js/
+  main.js
+index.html
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="css/style.css">
+
+</file>
+
+<file path="js/main.js">
+// Definimos nuestra base de datos de canciones
+const trackList = [
+    {
+        id: 1,
+        title: "Canzoni Preferite",
+        artist: "Yugo Kanno",
+        file: "assets/audio/canzoniPreferite.wav",
+        cover: "assets/img/Vento.jpg"
+    },
+    {
+        id: 2,
+        title: "Dame dinero",
+        artist: "Neo Pistea & YSY A",
+        file: "assets/audio/DameDineroNeo.wav",
+        cover: "assets/img/Pistea.jpg"
+    },
+    {
+        id: 3,
+        title: "Chakras",
+        artist: "Kanye West",
+        file: "assets/audio/ChakrasKanye.wav", 
+        cover: "assets/img/yandhi.jpg"
+    }
+];
+
+// Variable global para almacenar la instancia de Howler
+let sound = null;
+let currentTrackIndex = 0;
+
+// --- 1. Referencias al DOM ---
+const playlistEl = document.getElementById('playlist');
+const currentTitleEl = document.getElementById('current-title');
+const currentArtistEl = document.getElementById('current-artist');
+const coverImgEl = document.getElementById('cover-img');
+const btnPlayPause = document.getElementById('btn-play-pause');
+
+// --- 2. Función para pintar la lista de reproducción en el HTML ---
+function renderPlaylist(tracks) {
+    playlistEl.innerHTML = ''; // Limpiamos la lista (útil para cuando programemos la reordenación)
+
+    tracks.forEach((track, index) => {
+        // Creamos un elemento <li> por cada canción
+        const li = document.createElement('li');
+        li.classList.add('playlist-item');
+        
+        // Modificamos el contenido HTML con JavaScript
+        li.innerHTML = `
+            <img src="${track.cover}" alt="cover" style="width: 40px; height: 40px; border-radius: 5px; margin-right: 15px; object-fit: cover;">
+            <div class="track-info">
+                <strong>${track.title}</strong>
+                <br>
+                <small>${track.artist}</small>
+            </div>
+        `;
+
+        // Añadimos el evento de clic a cada elemento de la lista
+        li.addEventListener('click', () => {
+            loadTrack(index); // Cargamos la canción seleccionada
+            sound.play();     // Forzamos la reproducción
+        });
+
+        playlistEl.appendChild(li); // Insertamos el <li> en el <ul>
+    });
+}
+
+// --- 3. Función para cargar el track en Howler y actualizar la UI ---
+function loadTrack(index) {
+    currentTrackIndex = index;
+    const track = trackList[index];
+
+    // Actualizamos la tarjeta de información (la "zona 2" del reproductor)
+    currentTitleEl.textContent = track.title;
+    currentArtistEl.textContent = track.artist;
+    coverImgEl.src = track.cover;
+
+    // Si ya hay un audio de Howler instanciado, lo descargamos de la memoria para evitar que se superpongan
+    if (sound) {
+        sound.unload();
+    }
+
+    // Creamos la nueva instancia de Howler
+    sound = new Howl({
+        src: [track.file],
+        html5: true, // CRÍTICO: Necesario activarlo para audios largos y para poder usar el ecualizador después
+        volume: document.getElementById('volume-slider').value, // Cogemos el volumen inicial del input
+        onplay: () => {
+            btnPlayPause.textContent = '⏸'; // Cambia el icono al reproducir
+        },
+        onpause: () => {
+            btnPlayPause.textContent = '⏯'; // Cambia el icono al pausar
+        },
+        onend: () => {
+            // Cuando acabe la canción, podemos hacer que salte a la siguiente
+            btnPlayPause.textContent = '⏯'; 
+        }
+    });
+}
+
+// Inicialización cuando carga el DOM
+document.addEventListener('DOMContentLoaded', () => {
+    console.log("Jukebox inicializado. Listo para cargar la lista.");
+    console.log("Cargando lista de reproducción...");
+    renderPlaylist(trackList); // Generamos la lista al iniciar
+    loadTrack(0);
+});
+</file>
+
+<file path="index.html">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jukebox - Reproductor Musical</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Importamos Howler.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+</head>
+<body>
+
+    <main class="jukebox-container">
+        <!-- ZONA 1: Header y Lista de Reproducción -->
+        <section class="playlist-section">
+            <header>
+                <h1>Reproductor Musical</h1>
+                <!-- Aquí pondremos un select o botones para ordenar la lista -->
+                <button id="btn-sort">Ordenar por Título</button>
+            </header>
+            
+            <!-- La lista se generará dinámicamente desde JavaScript -->
+            <ul id="playlist" class="playlist-container"></ul>
+        </section>
+
+        <!-- ZONA 2: Datos de la canción actual y Ecualizador -->
+        <aside class="equalizer-section">
+            <div id="current-song-info" class="song-card">
+                <img id="cover-img" src="assets/img/default.png" alt="Carátula">
+                <div>
+                    <h2 id="current-title">Título de la canción</h2>
+                    <p id="current-artist">Artista</p>
+                </div>
+            </div>
+
+            <div class="equalizer-controls">
+                <h3>Ecualizador</h3>
+                <!-- Aquí irá el canvas para el visualizador más adelante -->
+                <canvas id="visualizer" width="300" height="100"></canvas>
+                
+                <div class="sliders">
+                    <label>Graves <input type="range" id="eq-bass" min="-10" max="10" value="0"></label>
+                    <label>Medios <input type="range" id="eq-mid" min="-10" max="10" value="0"></label>
+                    <label>Agudos <input type="range" id="eq-treble" min="-10" max="10" value="0"></label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ZONA 3: Barra de controles inferiores -->
+        <footer class="player-controls">
+            <div class="progress-container">
+                <span id="time-current">0:00</span>
+                <input type="range" id="seek-bar" value="0" step="1">
+                <span id="time-total">0:00</span>
+            </div>
+
+            <div class="buttons">
+                <button id="btn-prev">⏮</button>
+                <button id="btn-play-pause">⏯</button>
+                <button id="btn-next">⏭</button>
+            </div>
+
+            <div class="volume-control">
+                <span>🔊</span>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.5">
+            </div>
+        </footer>
+    </main>
+
+    <!-- Importamos nuestro script al final del body -->
+    <script src="js/main.js"></script>
+</body>
+</html>
+</file>
+
+</files>
