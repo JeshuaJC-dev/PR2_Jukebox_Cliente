@@ -10,6 +10,17 @@
 </head>
 <body>
 
+    <!-- Header general del Dashboard (desacoplado de tarjetas) -->
+    <header class="app-header">
+        <div class="brand-info">
+            <span class="brand-eyebrow">RELICLINK // NEURAL AUDIO</span>
+            <div class="brand-title">JUKEBOX <span>JESHUATIFY</span></div>
+        </div>
+        <div class="system-status">
+            <span class="status-indicator"></span> SISTEMA ONLINE
+        </div>
+    </header>
+
     <main class="jukebox-container">
         <!-- ZONA 1: Header y Lista de Reproducción -->
         <section class="playlist-section">
@@ -67,7 +78,7 @@
         </footer>
     </main>
 
-    <!-- Importamos nuestro script al final del body -->
-    <script src="js/main.js"></script>
+    <!-- Importamos nuestro script como módulo ES6 -->
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
